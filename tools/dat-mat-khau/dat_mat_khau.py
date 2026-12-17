@@ -155,6 +155,25 @@ def liet_ke_file(goc: Path, de_quy: bool, bo_qua: Path | None):
         yield p
 
 
+def chon_thu_muc_windows() -> str:
+    """Mở hộp thoại chọn thư mục của Windows (qua PowerShell). Trả về '' nếu huỷ/lỗi."""
+    import subprocess
+    ps = (
+        "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+        "Add-Type -AssemblyName System.Windows.Forms;"
+        "$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
+        "$d.Description='Chọn thư mục cần đặt mật khẩu';"
+        "$d.ShowNewFolderButton=$false;"
+        "if($d.ShowDialog() -eq 'OK'){Write-Output $d.SelectedPath}"
+    )
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps],
+                           capture_output=True, timeout=600)
+        return r.stdout.decode("utf-8", "ignore").strip()
+    except Exception:
+        return ""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Tự động đặt mật khẩu cho tất cả các file.")
     ap.add_argument("duong_dan", nargs="?", help="Thư mục hoặc file cần đặt mật khẩu")
@@ -170,7 +189,19 @@ def main(argv=None) -> int:
 
     _can_thu_vien()
 
-    duong_dan = args.duong_dan or input("Nhập đường dẫn thư mục/file cần đặt mật khẩu: ").strip().strip('"')
+    tuong_tac = not args.duong_dan
+    duong_dan = args.duong_dan
+    if tuong_tac and os.name == "nt":
+        print("Đang mở hộp thoại chọn thư mục...")
+        duong_dan = chon_thu_muc_windows()
+    if not duong_dan:
+        duong_dan = input("Nhập (hoặc kéo thả) thư mục/file cần đặt mật khẩu: ").strip().strip('"')
+    if not duong_dan:
+        print("Chưa chọn thư mục.")
+        return 1
+    if tuong_tac and not args.ghi_de:
+        tl = input("Ghi đè lên file gốc? (c = có / Enter = không, tạo bản sao riêng): ").strip().lower()
+        args.ghi_de = tl in ("c", "co", "có", "y", "yes")
     goc = Path(duong_dan).expanduser().resolve()
     if not goc.exists():
         print(f"Không tìm thấy: {goc}")

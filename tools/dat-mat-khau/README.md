@@ -10,7 +10,16 @@
 
 File đã có mật khẩu sẵn sẽ được bỏ qua.
 
-## Cài đặt
+## Bản chạy ngay cho Windows (không cần cài Python)
+
+1. Tải `dist/DatMatKhau-Windows-portable.zip` và giải nén toàn bộ.
+2. Nhấp đúp `DAT_MAT_KHAU.bat` → chọn thư mục → chọn có ghi đè hay không.
+   Hoặc kéo thả thư mục vào `DAT_MAT_KHAU.bat`.
+
+Gói đã kèm sẵn Python và thư viện (Windows 10/11 64-bit). Dựng lại gói bằng
+`bash build_windows_portable.sh`.
+
+## Cài đặt (khi chạy bằng Python có sẵn trên máy)
 
 Cần Python 3.9+.
 
